@@ -110,7 +110,8 @@
     flex:0 0 auto;display:flex;align-items:center;justify-content:center;color:transparent;font-size:13px;padding:0}
   .chk.on{background:var(--ok);border-color:var(--ok);color:#06231f}
   .metacard .nm{font-weight:600;font-size:14px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .metacard .amt{font-size:13.5px;font-weight:650}
+  .metacard .amt{font-size:13.5px;font-weight:650;text-align:right;line-height:1.2}
+  .metacard .amt .amtof{display:block;font-size:10.5px;font-weight:400;color:var(--muted2)}
   .metacard .ed{background:none;border:0;color:var(--muted);font-size:20px;cursor:pointer;padding:0 2px;line-height:1}
   .metacard .mid{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
   .metacard .sub{font-size:12px;color:var(--muted2)}
@@ -609,7 +610,9 @@ function renderMetas(){
     el.innerHTML='<div class="top">'+
         '<button class="chk '+(res?'on':'')+'" title="Marcar resuelta / pagada">✓</button>'+
         '<span class="nm">'+g.nombre+'</span>'+
-        '<span class="amt num">'+fMon(g.monto,g.moneda)+'</span>'+
+        '<span class="amt num">'+((!res&&g.ahorrado>0)
+          ? fMon(Math.max(0,g.monto-g.ahorrado),g.moneda)+'<small class="amtof">de '+fMon(g.monto,g.moneda)+'</small>'
+          : fMon(g.monto,g.moneda))+'</span>'+
         '<button class="ed">⋯</button></div>'+
       '<div class="mid"><span class="sub">'+fMesAño(objMes(g))+' · '+(g.tier==='protegido'?'protegido':'corto')+'</span>'+
         '<span class="pillwrap">'+(reach?'<span class="rdot '+reach+'" title="'+(reach==='hoy'?'Llegás hoy':reach==='proy'?'Con lo proyectado':'No alcanza')+'"></span>':'')+'<span class="pill '+st+'">'+lbl+'</span></span></div>'+
