@@ -114,6 +114,44 @@
   .metacard .amt .amtof{display:block;font-size:10.5px;font-weight:400;color:var(--muted2)}
   .metacard .ed{background:none;border:0;color:var(--muted);font-size:20px;cursor:pointer;padding:0 2px;line-height:1}
   .metacard .mid{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+  /* ---- planes ---- */
+  .plancard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  .plancard .ph{display:flex;align-items:center;gap:8px}
+  .plancard .pnm{font-weight:650;font-size:15px;flex:1;min-width:0}
+  .plancard .ped{background:none;border:0;color:var(--muted);font-size:20px;cursor:pointer;padding:0 4px;line-height:1}
+  .plancard .pmeta{font-size:12px;color:var(--muted2);margin-top:3px}
+  .plancard .pbar{height:6px;border-radius:4px;background:var(--line);overflow:hidden;margin:10px 0 4px}
+  .plancard .pbar>i{display:block;height:100%;background:var(--prot)}
+  .plancard .pres{font-size:12px;color:var(--muted);line-height:1.5;margin:6px 0 4px}
+  .plancard .pres b{color:var(--ink)} .plancard .pres .ok{color:var(--ok)} .plancard .pres .bad{color:var(--bad)}
+  .ptl{margin-top:10px;position:relative}
+  .hrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid rgba(40,52,90,.5);position:relative}
+  .hrow:first-child{border-top:0}
+  .hst{width:20px;height:20px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;border:2px solid var(--line);color:var(--muted2)}
+  .hst.logrado{background:var(--ok);border-color:var(--ok);color:#06231f}
+  .hst.activo{border-color:var(--info);color:var(--info)}
+  .hst.listo{border-color:var(--warn);color:var(--warn)}
+  .hrow .hb{flex:1;min-width:0}
+  .hrow .hn{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hrow.logrado .hn{color:var(--muted2);text-decoration:line-through}
+  .hrow.futuro .hn{color:var(--muted)}
+  .hrow .hi{font-size:11.5px;color:var(--muted2);margin-top:2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .hrow .hm{font-family:ui-monospace;font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--muted);text-align:right}
+  .actbtn{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:6px 10px;font-size:12px;font-family:inherit;cursor:pointer;flex:0 0 auto}
+  .actbtn.hot{background:var(--warn);border-color:var(--warn);color:#2a1a05;font-weight:650}
+  .planalert{margin-top:12px;background:rgba(227,169,95,.10);border:1px solid rgba(227,169,95,.45);border-radius:12px;padding:11px 13px;font-size:12.5px;line-height:1.5}
+  .planalert .par{display:flex;align-items:center;gap:10px;padding:4px 0}
+  .planalert .par span{flex:1;min-width:0}
+  .plantag{color:var(--prot)}
+  /* editor de hitos */
+  .hedit{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px;background:rgba(14,22,38,.5)}
+  .hedit .hh{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:11px;color:var(--muted2);text-transform:uppercase;letter-spacing:.5px}
+  .hedit .hh .sp{flex:1}
+  .hedit .hh button{background:var(--panel2);border:0;color:var(--muted);border-radius:7px;width:32px;height:30px;font-size:14px;cursor:pointer}
+  .hedit .hh button.x{background:rgba(224,101,111,.14);color:var(--bad)}
+  .hedit input,.hedit select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:9px 10px;font-size:16px;height:44px;font-family:inherit;-webkit-appearance:none;appearance:none}
+  .hedit .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .hedit .lb{font-size:10px;color:var(--muted2);text-transform:uppercase;letter-spacing:.4px;margin:0 0 3px 2px}
   .metacard .sub{font-size:12px;color:var(--muted2)}
   .tag{font-size:9.5px;padding:2px 7px;border-radius:6px;font-weight:700;letter-spacing:.3px}
   .tag.prot{background:rgba(217,176,106,.16);color:var(--prot)} .tag.corto{background:rgba(87,211,196,.15);color:var(--corto)}
@@ -228,6 +266,7 @@
         <div class="brk"><span class="l">Disponible</span><span class="v disp num" id="aDisp">—</span></div></div>
     </div>
     <div class="hl" id="resumen"></div>
+    <div class="planalert" id="planAlert" style="display:none"></div>
 
     <h2 class="sec">Bolsillos protegidos</h2>
     <div class="bkhead"><span>Objetivo con ahorro apartado</span><span>Reservado hoy <b class="num" id="bkTotal"></b></span></div>
@@ -251,6 +290,12 @@
   </section>
 
   <!-- APORTES -->
+  <section class="view" id="v-planes">
+    <div class="synced">Planes de largo plazo: hitos que se van activando en orden. Un hito no mueve plata ni aparece en Hoy/Metas hasta que lo activás; ahí se convierte en una meta normal.</div>
+    <button class="addbtn" id="addPlan">+ Nuevo plan</button>
+    <div id="planList"></div>
+  </section>
+
   <section class="view" id="v-aportes">
     <div class="synced">Los aportes marcados <b>sync</b> se traen solos de Finanzas Hogar (el "pagarme a mí primero" de cada mes). Es la constancia escrita — <b>no se suma al disponible</b>, porque ese dinero ya está en tu posición de PPI. Podés agregar aportes manuales extra abajo.</div>
     <div class="apsum"><span>Total registrado</span><span><b class="num" id="apTotARS"></b> · <b class="num" id="apTotUSD"></b></span></div>
@@ -272,6 +317,9 @@
       <div class="ctrl"><div class="row"><label>Modo de proyección</label></div>
         <div class="segg" id="projMode"><button data-v="supuestos">Supuestos</button><button data-v="manual">Manual</button></div>
         <div class="hint">"Supuestos" usa los sliders. "Manual" usa los ingresos que cargás por año (más real).</div></div>
+      <div class="ctrl"><div class="row"><label>Incluir planes de largo plazo</label></div>
+        <div class="segg" id="inclPlanes"><button data-v="no">No</button><button data-v="si">Sí</button></div>
+        <div class="hint">Suma los hitos todavía no activados como gastos estimados (a su fecha, o al horizonte del plan si no tienen).</div></div>
       <div class="ctrl"><div class="row"><label>Rendimiento anual USD</label><span class="val" id="lr"></span></div><input type="range" id="r" min="0" max="12" step="0.5" value="4"></div>
       <div id="supBox">
         <div class="ctrl"><div class="row"><label>Capacidad mensual (irregular)</label><span class="val" id="lbase"></span></div><input type="range" id="base" min="0" max="1500" step="50" value="500"><div class="hint">Lo que lográs ahorrar en un mes regular. Si es muy variable, ponelo bajo o en 0.</div></div>
@@ -286,6 +334,7 @@
   <nav>
     <button class="on" data-v="v-hoy" data-t="Hoy"><span class="ic">💰</span>Hoy</button>
     <button data-v="v-metas" data-t="Metas"><span class="ic">🎯</span>Metas</button>
+    <button data-v="v-planes" data-t="Planes"><span class="ic">🗺️</span>Planes</button>
     <button data-v="v-aportes" data-t="Aportes"><span class="ic">📥</span>Aportes</button>
     <button data-v="v-proj" data-t="Proyección"><span class="ic">📈</span>Proyección</button>
   </nav>
@@ -315,6 +364,18 @@
 </div></div>
 
 <!-- MODAL POSICIÓN -->
+<div class="modal" id="modalPlan"><div class="sheet">
+  <h3 id="mpTitle">Nuevo plan</h3>
+  <div class="fld"><label>Nombre</label><input id="pl-nombre" type="text" placeholder="Ej. 4 fuentes de ingreso pasivo"></div>
+  <div class="fld"><label>Horizonte (año)</label><input id="pl-hy" type="number" inputmode="numeric" placeholder="2041"></div>
+  <div class="fld"><label>Notas (opcional)</label><textarea id="pl-notas" placeholder="La idea general del plan"></textarea></div>
+  <div class="fld"><label>Hitos (en orden)</label>
+    <div id="plHitos"></div>
+    <button type="button" class="subadd" id="plAddHito">+ hito</button>
+  </div>
+  <div class="macts"><button class="del" id="plDel">🗑</button><button class="cancel" id="plCancel">Cancelar</button><button class="save" id="plSave">Guardar</button></div>
+</div></div>
+
 <div class="modal" id="modalPos"><div class="sheet">
   <h3>Editar posición actual</h3>
   <div class="two"><div class="fld"><label>Ahorro en USD</label><input id="p-usd" type="number" inputmode="decimal"></div>
@@ -399,12 +460,19 @@ function apiPost(body){return fetch(API.url,{method:'POST',headers:{'Content-Typ
 function pushMeta(m){if(API.url)apiPost({fn:'saveMeta',meta:m});}
 function pushDelete(id){if(API.url)apiPost({fn:'deleteMeta',id:id});}
 function pushPos(){if(API.url)apiPost({fn:'savePosicion',pos:POSICION});}
+/* ---- planes de largo plazo ---- */
+var PLANES=lsGet('ca_planes')||[];
+var INCL_PLANES=!!lsGet('ca_inclplanes');
+function savePlanes(){lsSet('ca_planes',PLANES);}
+function pushPlan(p){if(API.url)apiPost({fn:'savePlan',plan:p});}
+function pushPlanDel(id){if(API.url)apiPost({fn:'deletePlan',id:id});}
 function bootstrap(){
   if(!API.url){render();return;}
-  Promise.all([apiGet('posicion'),apiGet('metas'),apiGet('aportes')]).then(function(res){
+  Promise.all([apiGet('posicion'),apiGet('metas'),apiGet('aportes'),apiGet('planes').catch(function(){return null;})]).then(function(res){
     if(res[0]&&res[0].usd!=null){POSICION=res[0];savePos();}
     if(res[1]&&res[1].length){METAS=res[1];saveMetas();}
     if(res[2]&&res[2].length){APORTES_FH=res[2];}
+    if(Array.isArray(res[3])&&(res[3].length||!PLANES.length)){PLANES=res[3];savePlanes();}
   }).catch(function(e){console.warn('carga API falló, uso datos locales',e);}).finally(render);
 }
 
@@ -581,7 +649,7 @@ function renderYear(R){
 /* ============ METAS ============ */
 function renderMetas(){
   var cont=document.getElementById('metaList'); cont.innerHTML='';
-  var R=reachability(), P=protReach();
+  var R=reachability(), P=protReach(), PL=planLinks();
   var list=METAS.slice().sort(function(a,b){return objMes(a)-objMes(b)||a.prioridad-b.prioridad;});
   if(filtro==='pend') list=list.filter(function(g){return !esResuelta(g);});
   list.forEach(function(g){
@@ -614,7 +682,8 @@ function renderMetas(){
           ? fMon(Math.max(0,g.monto-g.ahorrado),g.moneda)+'<small class="amtof">de '+fMon(g.monto,g.moneda)+'</small>'
           : fMon(g.monto,g.moneda))+'</span>'+
         '<button class="ed">⋯</button></div>'+
-      '<div class="mid"><span class="sub">'+fMesAño(objMes(g))+' · '+(g.tier==='protegido'?'protegido':'corto')+'</span>'+
+      '<div class="mid"><span class="sub">'+fMesAño(objMes(g))+' · '+(g.tier==='protegido'?'protegido':'corto')+
+        (PL[g.id]?' · <span class="plantag">🗺️ '+PL[g.id].plan+' '+PL[g.id].pos+'/'+PL[g.id].n+'</span>':'')+'</span>'+
         '<span class="pillwrap">'+(reach?'<span class="rdot '+reach+'" title="'+(reach==='hoy'?'Llegás hoy':reach==='proy'?'Con lo proyectado':'No alcanza')+'"></span>':'')+'<span class="pill '+st+'">'+lbl+'</span></span></div>'+
       (st==='parcial'?'<div class="bar"><i style="width:'+pct+'%;background:var(--info)"></i></div>':'')+
       (g.detalle?'<button class="detbtn">ⓘ detalle</button><div class="detbox">'+g.detalle.replace(/</g,'&lt;')+'</div>':'')+
@@ -676,7 +745,8 @@ function poolProj(goals,start,tier,H){
 }
 function renderProj(){
   var items=itemsPendientes();
-  var H=Math.min(120,Math.max(36,items.reduce(function(a,it){return Math.max(a,objMes(it));},0)+6));
+  if(INCL_PLANES) items=items.concat(itemsPlanes());
+  var H=Math.min(INCL_PLANES?240:120,Math.max(36,items.reduce(function(a,it){return Math.max(a,objMes(it));},0)+6));
   var prot=items.filter(function(it){return it.tier==='protegido';}), corto=items.filter(function(it){return it.tier!=='protegido';});
   var sP=reservado('USD')+reservado('ARS')/POSICION.mep;
   var sC=disponible('USD')+disponible('ARS')/POSICION.mep;
@@ -711,7 +781,7 @@ function renderProjResumen(pp,pc,total,H){
 function clColor(cl){return cl==='hoy'?getVar('--ok'):cl==='proy'?getVar('--warn'):cl==='tarde'?getVar('--tarde'):getVar('--bad');}
 function drawChartTotal(total,marks,H){
   var pad={l:52,r:16,t:16,b:26},Hh=300;
-  var W=Math.max(760, pad.l+pad.r+H*20), iw=W-pad.l-pad.r,ih=Hh-pad.t-pad.b;
+  var W=Math.max(760, pad.l+pad.r+H*(H>120?10:20)), iw=W-pad.l-pad.r,ih=Hh-pad.t-pad.b;
   var ymax=Math.max(total[H],1)*1.1;
   var x=function(m){return pad.l+m/H*iw;},y=function(v){return pad.t+ih-v/ymax*ih;};
   var s='<svg viewBox="0 0 '+W+' '+Hh+'" preserveAspectRatio="xMidYMid meet">';
@@ -757,13 +827,13 @@ function drawChart(id,pool,curveColor){
 }
 
 /* ============ RENDER ============ */
-function render(){renderHoy();renderMetas();renderAportes();renderProj();}
+function render(){syncPlanes();renderHoy();renderPlanAlert();renderMetas();renderAportes();renderProj();renderPlanes();}
 
 /* ============ MODAL META ============ */
-var editId=null;
+var editId=null, PENDING_LINK=null;
 function setSeg(id,v){document.querySelectorAll('#'+id+' button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v);});}
 function getSeg(id){var b=document.querySelector('#'+id+' button.on');return b?b.dataset.v:'';}
-function abrirMeta(id){editId=id;var g=id!=null?METAS.filter(function(x){return x.id===id;})[0]:null;
+function abrirMeta(id){editId=id;PENDING_LINK=null;var g=id!=null?METAS.filter(function(x){return x.id===id;})[0]:null;
   document.getElementById('mmTitle').textContent=g?'Editar meta':'Nueva meta';
   document.getElementById('f-nombre').value=g?g.nombre:'';document.getElementById('f-monto').value=g?g.monto:'';
   document.getElementById('f-ahorrado').value=g?g.ahorrado:0;document.getElementById('f-moneda').value=g?g.moneda:'USD';
@@ -832,6 +902,7 @@ document.getElementById('mmSave').addEventListener('click',function(){
   var saved;
   if(editId!=null){saved=METAS.filter(function(x){return x.id===editId;})[0];Object.assign(saved,d);}
   else{d.id=(METAS.reduce(function(a,x){return Math.max(a,x.id);},0)||0)+1;d.prioridad=100;METAS.push(d);saved=d;}
+  if(PENDING_LINK){ var lp=planById(PENDING_LINK.pid); if(lp&&lp.hitos[PENDING_LINK.i]){ lp.hitos[PENDING_LINK.i].metaId=saved.id; savePlanes(); pushPlan(lp);} PENDING_LINK=null; }
   saveMetas();pushMeta(saved);document.getElementById('modalMeta').classList.remove('on');render();});
 document.getElementById('mmDel').addEventListener('click',function(){if(editId!=null&&confirm('¿Eliminar esta meta?')){pushDelete(editId);METAS=METAS.filter(function(x){return x.id!==editId;});saveMetas();document.getElementById('modalMeta').classList.remove('on');render();}});
 document.getElementById('mmCancel').addEventListener('click',function(){document.getElementById('modalMeta').classList.remove('on');});
@@ -904,6 +975,189 @@ document.querySelectorAll('#projMode button').forEach(function(b){b.addEventList
   MODE=b.dataset.v; saveMode(); applyMode(); render();
 });});
 applyMode();
+setSeg('inclPlanes',INCL_PLANES?'si':'no');
+document.querySelectorAll('#inclPlanes button').forEach(function(b){b.addEventListener('click',function(){
+  INCL_PLANES=b.dataset.v==='si'; lsSet('ca_inclplanes',INCL_PLANES); setSeg('inclPlanes',b.dataset.v); renderProj();
+});});
+
+/* ============ PLANES ============ */
+function planById(id){for(var i=0;i<PLANES.length;i++)if(PLANES[i].id===id)return PLANES[i];return null;}
+function metaById(id){for(var i=0;i<METAS.length;i++)if(METAS[i].id===id)return METAS[i];return null;}
+// estado de un hito: logrado | activo | listo | futuro
+function hitoEstado(p,i){
+  var h=p.hitos[i];
+  if(h.metaId!=null){ var g=metaById(h.metaId); if(g) return esResuelta(g)?'logrado':'activo'; return h.logrado?'logrado':'futuro'; }
+  if(h.logrado) return 'logrado';
+  if(h.activacion!=='manual'){ if(i===0) return 'listo'; return hitoEstado(p,i-1)==='logrado'?'listo':'futuro'; }
+  return 'futuro';
+}
+// mantiene "logrado" persistido aunque después se borre la meta; desvincula metas borradas sin lograr
+function syncPlanes(){
+  if(!METAS.length) return; // sin metas cargadas no tocamos vínculos
+  PLANES.forEach(function(p){ var ch=false;
+    (p.hitos||[]).forEach(function(h){ if(h.metaId==null) return; var g=metaById(h.metaId);
+      if(g){ var lg=esResuelta(g); if(!!h.logrado!==lg){h.logrado=lg;ch=true;} }
+      else if(!h.logrado){ h.metaId=null; ch=true; } });
+    if(ch){savePlanes();pushPlan(p);} });
+}
+function planLinks(){var m={};PLANES.forEach(function(p){(p.hitos||[]).forEach(function(h,i){if(h.metaId!=null)m[h.metaId]={plan:p.nombre,pos:i+1,n:p.hitos.length};});});return m;}
+function horizonteMes(p){return p.hy?((p.hy-INICIO.y)*12+(12-INICIO.m)):Infinity;}
+function hitoFechaObj(p,h){ if(h.fy) return {fy:h.fy,fm:h.fm}; if(p.hy) return {fy:p.hy,fm:12}; var d=mOff(120); return {fy:d.y,fm:d.moy}; }
+// hitos no activados como items de proyección
+function itemsPlanes(){
+  var out=[];
+  PLANES.forEach(function(p){ (p.hitos||[]).forEach(function(h,i){ var st=hitoEstado(p,i); if(st!=='futuro'&&st!=='listo') return;
+    var f=hitoFechaObj(p,h);
+    out.push({id:'pl_'+p.id+'_'+i, metaId:'pl_'+p.id+'_'+i, nombre:'🗺️ '+h.nombre, etapa:null, moneda:h.moneda||'USD',
+      tier:h.tier||'protegido', monto:Number(h.monto)||0, ahorrado:0, prioridad:999, fy:f.fy, fm:f.fm}); }); });
+  return out;
+}
+// fecha estimada de cada hito no activado: se encola detrás de las metas actuales de su bolsillo, en orden del plan
+function estimarPlanes(){
+  var H=240, out={}, base=itemsPendientes();
+  ['protegido','corto'].forEach(function(tier){
+    var esP=tier==='protegido';
+    var cola=base.filter(function(it){return (it.tier==='protegido')===esP;})
+      .sort(function(a,b){return objMes(a)-objMes(b)||a.prioridad-b.prioridad;})
+      .map(function(it){return {key:null,mid:it.metaId,need:needUSD(it)};});
+    PLANES.forEach(function(p){(p.hitos||[]).forEach(function(h,i){ var st=hitoEstado(p,i);
+      if((st==='futuro'||st==='listo') && ((h.tier||'protegido')==='protegido')===esP)
+        cola.push({key:p.id+'_'+i, need:needUSD({moneda:h.moneda||'USD',monto:Number(h.monto)||0,ahorrado:0})}); });});
+    var start=esP?(reservado('USD')+reservado('ARS')/POSICION.mep):(disponible('USD')+disponible('ARS')/POSICION.mep);
+    var rm=Math.pow(1+PR.r,1/12)-1, C=[start]; for(var m=1;m<=H;m++) C[m]=(C[m-1]+ingreso(m,tier))*(1+rm);
+    var acc=0, idx=0;
+    for(var m2=0;m2<=H&&idx<cola.length;m2++){ while(idx<cola.length&&C[m2]>=acc+cola[idx].need){ acc+=cola[idx].need;
+        var q=cola[idx]; if(q.key)out[q.key]=m2; else { var k='m_'+q.mid; out[k]=Math.max(out[k]||0,m2); } idx++; } }
+    for(;idx<cola.length;idx++){ var q2=cola[idx]; if(q2.key) out[q2.key]=Infinity; else out['m_'+q2.mid]=Infinity; }
+  });
+  return out;
+}
+function renderPlanAlert(){
+  var rows=[];
+  PLANES.forEach(function(p){(p.hitos||[]).forEach(function(h,i){ if(hitoEstado(p,i)==='listo')
+    rows.push('<div class="par"><span>🗺️ <b>'+p.nombre+'</b>: listo para activar <b>'+h.nombre+'</b></span><button class="actbtn hot" data-p="'+p.id+'" data-i="'+i+'">Activar</button></div>'); });});
+  var el=document.getElementById('planAlert');
+  el.style.display=rows.length?'':'none'; el.innerHTML=rows.join('');
+  el.querySelectorAll('.actbtn').forEach(function(b){b.addEventListener('click',function(){activarHito(+b.dataset.p,+b.dataset.i);});});
+}
+function renderPlanes(){
+  var cont=document.getElementById('planList');
+  if(!PLANES.length){cont.innerHTML='<div class="empty">Todavía no armaste ningún plan.</div>';return;}
+  var est=estimarPlanes(), R=reachability(), P=protReach();
+  cont.innerHTML='';
+  PLANES.forEach(function(p){
+    var n=(p.hitos||[]).length, hz=horizonteMes(p), lg=0, enHz=0, ultima=-1, sinFecha=false;
+    var rows=(p.hitos||[]).map(function(h,i){
+      var st=hitoEstado(p,i), info='', right='', btn='';
+      if(st==='logrado'){ lg++; enHz++; info='logrado'; }
+      else if(st==='activo'){ var g=metaById(h.metaId), cl=(g.tier==='protegido'?P.metaMap:R.metaMap)[g.id]||'no';
+        var pct=Math.min(100,g.ahorrado/Math.max(g.monto,1)*100);
+        var ea=est['m_'+g.id]; if(ea===undefined) ea=objMes(g);
+        info='<span class="rdot '+cl+'"></span>activo · '+pct.toFixed(0)+'% · '+(ea===Infinity?'no alcanza en 20 años':'fondeada '+fMesAño(ea));
+        if(ea===Infinity) sinFecha=true; else { if(ea<=hz) enHz++; ultima=Math.max(ultima,ea); } }
+      else { var e=est[p.id+'_'+i];
+        if(e===Infinity||e===undefined){ info='no alcanza en 20 años'; sinFecha=true; }
+        else { info='est. '+fMesAño(e)+(e>hz?' · después del horizonte':''); if(e<=hz) enHz++; ultima=Math.max(ultima,e); }
+        if(st==='listo'){ info='listo para activar · '+info; btn='<button class="actbtn hot" data-i="'+i+'">Activar</button>'; }
+        else btn='<button class="actbtn" data-i="'+i+'">Activar</button>'; }
+      right='<span class="hm">'+(h.monto?fMon(Number(h.monto),h.moneda||'USD'):'')+'</span>';
+      return '<div class="hrow '+st+'"><span class="hst '+st+'">'+(st==='logrado'?'✓':(i+1))+'</span>'+
+        '<div class="hb"><div class="hn">'+h.nombre+'</div><div class="hi">'+info+'</div></div>'+right+btn+'</div>';
+    }).join('');
+    var res;
+    if(!n) res='Sin hitos todavía.';
+    else if(lg===n) res='<span class="ok">Plan completo.</span>';
+    else if(sinFecha) res='Con el ritmo actual de ahorro <b class="bad">no completás el plan</b> en los próximos 20 años: revisá montos o el split del bono.';
+    else res='Al ritmo actual completás el plan en <b>'+fMesAño(ultima)+'</b>'+(p.hy?(ultima<=hz?' — <span class="ok">antes del horizonte '+p.hy+'</span>':' — <span class="bad">'+(ultima-hz)+' meses después del horizonte '+p.hy+'</span>'):'')+'. Llegás a <b>'+enHz+' de '+n+'</b> hitos dentro del horizonte.';
+    var el=document.createElement('div'); el.className='plancard';
+    el.innerHTML='<div class="ph"><span class="pnm">'+p.nombre+'</span><button class="ped">⋯</button></div>'+
+      '<div class="pmeta">'+(p.hy?'horizonte '+p.hy+' · ':'')+lg+' de '+n+' logrados</div>'+
+      '<div class="pbar"><i style="width:'+(n?lg/n*100:0)+'%"></i></div>'+
+      '<div class="pres">'+res+'</div>'+
+      (p.notas?'<button class="detbtn">ⓘ notas</button><div class="detbox">'+String(p.notas).replace(/</g,'&lt;')+'</div>':'')+
+      '<div class="ptl">'+rows+'</div>';
+    el.querySelector('.ped').addEventListener('click',function(){abrirPlan(p.id);});
+    var db=el.querySelector('.detbtn'); if(db) db.addEventListener('click',function(){el.querySelector('.detbox').classList.toggle('on');});
+    el.querySelectorAll('.actbtn').forEach(function(b){b.addEventListener('click',function(){activarHito(p.id,+b.dataset.i);});});
+    cont.appendChild(el);
+  });
+}
+// activar = abrir el modal de meta prellenado; al guardar queda vinculada al hito
+function activarHito(pid,i){
+  var p=planById(pid); if(!p) return; var h=p.hitos[i];
+  var est=estimarPlanes()[pid+'_'+i], f;
+  if(h.fy) f={fy:h.fy,fm:h.fm};
+  else if(est!==undefined&&est!==Infinity){ var d=mOff(est); f={fy:d.y,fm:d.moy}; }
+  else f=hitoFechaObj(p,h);
+  abrirMeta(null);
+  PENDING_LINK={pid:pid,i:i};
+  document.getElementById('mmTitle').textContent='Activar: '+h.nombre;
+  document.getElementById('f-nombre').value=h.nombre;
+  document.getElementById('f-monto').value=h.monto||'';
+  document.getElementById('f-moneda').value=h.moneda||'USD';
+  document.getElementById('f-fecha').value=f.fy+'-'+String(f.fm).padStart(2,'0');
+  setSeg('f-tier',h.tier||'protegido');
+}
+/* --- editor de plan --- */
+var planEditId=null, hitosEdit=[];
+function abrirPlan(id){
+  planEditId=id; var p=id!=null?planById(id):null;
+  document.getElementById('mpTitle').textContent=p?'Editar plan':'Nuevo plan';
+  document.getElementById('pl-nombre').value=p?p.nombre:'';
+  document.getElementById('pl-hy').value=p&&p.hy?p.hy:'';
+  document.getElementById('pl-notas').value=p?(p.notas||''):'';
+  hitosEdit=p?JSON.parse(JSON.stringify(p.hitos||[])):[{nombre:'',monto:0,moneda:'USD',tier:'protegido',activacion:'previo'}];
+  renderHitosEditor();
+  document.getElementById('plDel').style.display=p?'block':'none';
+  document.getElementById('modalPlan').classList.add('on');
+}
+function renderHitosEditor(){
+  var c=document.getElementById('plHitos'); c.innerHTML='';
+  var usados={}; PLANES.forEach(function(p){ if(p.id===planEditId) return; (p.hitos||[]).forEach(function(h){ if(h.metaId!=null) usados[h.metaId]=1; }); });
+  hitosEdit.forEach(function(h,i){
+    var opts='<option value="">— sin vincular —</option>'+METAS.filter(function(g){return !usados[g.id];}).map(function(g){
+      return '<option value="'+g.id+'"'+(h.metaId===g.id?' selected':'')+'>'+String(g.nombre).replace(/</g,'&lt;')+'</option>';}).join('');
+    var row=document.createElement('div'); row.className='hedit';
+    row.innerHTML='<div class="hh">Hito '+(i+1)+'<span class="sp"></span>'+(i>0?'<button type="button" class="up">↑</button>':'')+'<button type="button" class="x">✕</button></div>'+
+      '<input class="n" type="text" placeholder="Ej. Fuente #2: alquiler" value="'+String(h.nombre||'').replace(/"/g,'&quot;')+'">'+
+      '<div class="g2"><div><div class="lb">Monto estimado</div><input class="m" type="number" inputmode="decimal" placeholder="0" value="'+(h.monto||'')+'" onfocus="this.select()"></div>'+
+        '<div><div class="lb">Moneda</div><select class="c"><option value="USD">USD</option><option value="ARS">ARS</option></select></div></div>'+
+      '<div class="g2"><div><div class="lb">Bolsillo</div><select class="t"><option value="protegido">Protegido</option><option value="corto">Corto plazo</option></select></div>'+
+        '<div><div class="lb">Se activa</div><select class="a"><option value="previo">Al lograr el anterior</option><option value="manual">A mano</option></select></div></div>'+
+      '<div class="g2"><div><div class="lb">Fecha objetivo (opc.)</div><input class="f" type="month" value="'+(h.fy?h.fy+'-'+String(h.fm).padStart(2,'0'):'')+'"></div>'+
+        '<div><div class="lb">Vincular a meta</div><select class="v">'+opts+'</select></div></div>';
+    row.querySelector('.c').value=h.moneda||'USD';
+    row.querySelector('.t').value=h.tier||'protegido';
+    row.querySelector('.a').value=h.activacion||'previo';
+    row.querySelector('.n').addEventListener('input',function(){h.nombre=this.value;});
+    row.querySelector('.m').addEventListener('input',function(){h.monto=parseFloat(this.value)||0;});
+    row.querySelector('.c').addEventListener('change',function(){h.moneda=this.value;});
+    row.querySelector('.t').addEventListener('change',function(){h.tier=this.value;});
+    row.querySelector('.a').addEventListener('change',function(){h.activacion=this.value;});
+    row.querySelector('.f').addEventListener('input',function(){var v=this.value; if(v){h.fy=+v.split('-')[0];h.fm=+v.split('-')[1];} else {delete h.fy;delete h.fm;}});
+    row.querySelector('.v').addEventListener('change',function(){ if(this.value){ var g=metaById(+this.value); h.metaId=+this.value;
+        if(g){ if(!h.nombre){h.nombre=g.nombre;} if(!h.monto){h.monto=g.monto;} h.moneda=g.moneda; h.tier=g.tier; } renderHitosEditor(); }
+      else { delete h.metaId; delete h.logrado; } });
+    var up=row.querySelector('.up'); if(up) up.addEventListener('click',function(){ var t=hitosEdit[i-1]; hitosEdit[i-1]=hitosEdit[i]; hitosEdit[i]=t; renderHitosEditor(); });
+    row.querySelector('.x').addEventListener('click',function(){ hitosEdit.splice(i,1); renderHitosEditor(); });
+    c.appendChild(row);
+  });
+}
+document.getElementById('plAddHito').addEventListener('click',function(){hitosEdit.push({nombre:'',monto:0,moneda:'USD',tier:'protegido',activacion:'previo'});renderHitosEditor();});
+document.getElementById('plSave').addEventListener('click',function(){
+  var nombre=document.getElementById('pl-nombre').value.trim(); if(!nombre){document.getElementById('pl-nombre').focus();return;}
+  var hitos=hitosEdit.filter(function(h){return (h.nombre&&h.nombre.trim())||h.metaId!=null;})
+    .map(function(h){var o={nombre:(h.nombre||'').trim()||'Hito',monto:Number(h.monto)||0,moneda:h.moneda||'USD',tier:h.tier||'protegido',activacion:h.activacion||'previo'};
+      if(h.fy){o.fy=h.fy;o.fm=h.fm;} if(h.metaId!=null){o.metaId=h.metaId; if(h.logrado)o.logrado=true;} else if(h.logrado){o.logrado=true;} return o;});
+  var d={nombre:nombre,hy:parseInt(document.getElementById('pl-hy').value,10)||0,notas:document.getElementById('pl-notas').value,hitos:hitos};
+  var p; if(planEditId!=null){p=planById(planEditId);Object.assign(p,d);} else {d.id=Date.now();PLANES.push(d);p=d;}
+  savePlanes(); pushPlan(p); document.getElementById('modalPlan').classList.remove('on'); render();
+});
+document.getElementById('plDel').addEventListener('click',function(){ if(planEditId!=null&&confirm('¿Eliminar este plan? Las metas ya activadas no se borran.')){
+  pushPlanDel(planEditId); PLANES=PLANES.filter(function(p){return p.id!==planEditId;}); savePlanes(); document.getElementById('modalPlan').classList.remove('on'); render(); } });
+document.getElementById('plCancel').addEventListener('click',function(){document.getElementById('modalPlan').classList.remove('on');});
+document.getElementById('modalPlan').addEventListener('click',function(e){if(e.target===this)this.classList.remove('on');});
+document.getElementById('addPlan').addEventListener('click',function(){abrirPlan(null);});
 
 /* ============ NAV ============ */
 document.querySelectorAll('nav button').forEach(function(btn){btn.addEventListener('click',function(){
