@@ -143,6 +143,17 @@
   .planalert .par{display:flex;align-items:center;gap:10px;padding:4px 0}
   .planalert .par span{flex:1;min-width:0}
   .plantag{color:var(--prot)}
+  .plancard.pm{border-left:3px solid var(--info)}
+  .pbadge{font-size:10px;padding:2px 7px;border-radius:6px;background:var(--panel2);color:var(--muted)}
+  .planwarn{background:rgba(224,101,111,.10);border:1px solid rgba(224,101,111,.4);border-radius:12px;padding:11px 13px;font-size:12.5px;line-height:1.5;margin-bottom:12px;color:var(--ink)}
+  .mstrip{display:flex;gap:6px;margin:12px 0 4px}
+  .mcell{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+  .mdot{width:18px;height:18px;border-radius:50%;border:2px solid var(--line)}
+  .mdot.ok{background:var(--ok);border-color:var(--ok)} .mdot.no{background:rgba(224,101,111,.25);border-color:var(--bad)}
+  .mdot.pend{border-color:var(--warn)} .mdot.na{opacity:.35}
+  .mcell .ml{font-size:10px;color:var(--muted2);text-transform:capitalize}
+  .mbtn{width:100%;margin-top:10px;padding:11px}
+  .hst.tog{cursor:pointer}
   /* editor de hitos */
   .hedit{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px;background:rgba(14,22,38,.5)}
   .hedit .hh{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:11px;color:var(--muted2);text-transform:uppercase;letter-spacing:.5px}
@@ -319,7 +330,7 @@
         <div class="hint">"Supuestos" usa los sliders. "Manual" usa los ingresos que cargás por año (más real).</div></div>
       <div class="ctrl"><div class="row"><label>Incluir planes de largo plazo</label></div>
         <div class="segg" id="inclPlanes"><button data-v="no">No</button><button data-v="si">Sí</button></div>
-        <div class="hint">Suma los hitos todavía no activados como gastos estimados (a su fecha, o al horizonte del plan si no tienen).</div></div>
+        <div class="hint">Suma los hitos con ahorro todavía no activados como gastos estimados (a su fecha, o al horizonte del plan). Los aportes mensuales activos se aplican siempre.</div></div>
       <div class="ctrl"><div class="row"><label>Rendimiento anual USD</label><span class="val" id="lr"></span></div><input type="range" id="r" min="0" max="12" step="0.5" value="4"></div>
       <div id="supBox">
         <div class="ctrl"><div class="row"><label>Capacidad mensual (irregular)</label><span class="val" id="lbase"></span></div><input type="range" id="base" min="0" max="1500" step="50" value="500"><div class="hint">Lo que lográs ahorrar en un mes regular. Si es muy variable, ponelo bajo o en 0.</div></div>
@@ -367,12 +378,34 @@
 <div class="modal" id="modalPlan"><div class="sheet">
   <h3 id="mpTitle">Nuevo plan</h3>
   <div class="fld"><label>Nombre</label><input id="pl-nombre" type="text" placeholder="Ej. 4 fuentes de ingreso pasivo"></div>
-  <div class="fld"><label>Horizonte (año)</label><input id="pl-hy" type="number" inputmode="numeric" placeholder="2041"></div>
-  <div class="fld"><label>Notas (opcional)</label><textarea id="pl-notas" placeholder="La idea general del plan"></textarea></div>
-  <div class="fld"><label>Hitos (en orden)</label>
-    <div id="plHitos"></div>
-    <button type="button" class="subadd" id="plAddHito">+ hito</button>
+  <div class="fld"><label>Tipo</label><div class="segg" id="pl-tipo"><button data-v="hitos" class="on">Hitos</button><button data-v="mensual">Aporte mensual</button></div></div>
+  <div id="plBoxHitos">
+    <div class="two">
+      <div class="fld"><label>Horizonte (año)</label><input id="pl-hy" type="number" inputmode="numeric" placeholder="2041"></div>
+      <div class="fld"><label>% del excedente</label><input id="pl-share" type="number" inputmode="decimal" placeholder="100"></div>
+    </div>
+    <div class="hint" style="margin:-6px 0 12px">Parte del ahorro que queda después de tus metas actuales que se destina a este plan.</div>
+    <div class="fld"><label>Hitos (en orden)</label>
+      <div id="plHitos"></div>
+      <button type="button" class="subadd" id="plAddHito">+ hito</button>
+    </div>
   </div>
+  <div id="plBoxMensual" style="display:none">
+    <div class="two">
+      <div class="fld"><label>Monto por mes</label><input id="pl-mmonto" type="number" inputmode="decimal" placeholder="0"></div>
+      <div class="fld"><label>Moneda</label><select id="pl-mmoneda"><option value="USD">USD</option><option value="ARS">ARS</option></select></div>
+    </div>
+    <div class="two">
+      <div class="fld"><label>Desde</label><input id="pl-mdesde" type="month"></div>
+      <div class="fld"><label>Hasta (opc.)</label><input id="pl-mhasta" type="month"></div>
+    </div>
+    <div class="two">
+      <div class="fld"><label>Sale del flujo</label><select id="pl-mtier"><option value="protegido">Protegido</option><option value="corto">Corto plazo</option></select></div>
+      <div class="fld"><label>Estado</label><div class="segg" id="pl-mactivo"><button data-v="si" class="on">Activo</button><button data-v="no">Pausado</button></div></div>
+    </div>
+    <div class="hint" style="margin:-6px 0 12px">Mientras esté activo, este aporte se descuenta del ahorro disponible para tus metas (pero suma a tu patrimonio).</div>
+  </div>
+  <div class="fld"><label>Notas (opcional)</label><textarea id="pl-notas" placeholder="La idea general del plan"></textarea></div>
   <div class="macts"><button class="del" id="plDel">🗑</button><button class="cancel" id="plCancel">Cancelar</button><button class="save" id="plSave">Guardar</button></div>
 </div></div>
 
@@ -494,7 +527,16 @@ function estado(g){
 }
 function esResuelta(g){return estado(g)==='resuelta';}
 function reservado(c){return METAS.filter(function(g){return g.tier==='protegido'&&g.moneda===c;})
-  .reduce(function(s,g){return s+g.ahorrado;},0);}
+  .reduce(function(s,g){return s+apartadoDe(g);},0);}
+// plata apartada (sigue en la cuenta). Con etapas es un dato propio, distinto de lo ya pagado (g.ahorrado = etapas hechas)
+function tieneEtapas(g){return !!(g.submetas&&g.submetas.length);}
+function apartadoDe(g){return tieneEtapas(g)?(Number(g.apartado)||0):(Number(g.ahorrado)||0);}
+// marcar una etapa como hecha la paga con lo apartado; desmarcarla devuelve exactamente lo usado
+function setHecha(g,s,v){
+  if(!!s.hecha===v) return; s.hecha=v; if(g.tier!=='protegido') return;
+  if(v){ s.usado=Math.min(Number(g.apartado)||0,Number(s.monto)||0); g.apartado=(Number(g.apartado)||0)-s.usado; }
+  else { g.apartado=(Number(g.apartado)||0)+(Number(s.usado)||0); delete s.usado; }
+}
 function disponible(c){return (c==='USD'?POSICION.usd:POSICION.ars)-reservado(c);}
 
 /* ---- motor de alcanzabilidad consolidado (todo a USD al MEP, orden por fecha) ---- */
@@ -502,7 +544,7 @@ function ingresoTotal(m){var d=mOff(m);return PR.base+((d.moy===6||d.moy===12)?2
 function needUSD(g){var n=Math.max(0,g.monto-g.ahorrado);return g.moneda==='USD'?n:n/POSICION.mep;}
 function fondoHoyUSD(){return POSICION.usd+POSICION.ars/POSICION.mep;}
 // ingreso que queda para corto plazo (lo destinado a protegidos no cuenta)
-function ingresoCorto(m){return ingresoMesTot(m)-ingresoProt(m);}
+function ingresoCorto(m){return ingresoMesTot(m)-ingresoProt(m)-compromisoMensual(m,'corto');}
 // fecha de una etapa: la suya si la tiene, si no la de la meta (fin)
 function etapaFecha(g,s){ return {fy:s.fy||g.fy, fm:s.fm||g.fm}; }
 // expande metas pendientes en "items" datados: cada etapa pendiente es su propio gasto
@@ -517,7 +559,7 @@ function itemsPendientes(){
           tier:g.tier, monto:Number(s.monto)||0, ahorrado:0, prioridad:g.prioridad, fy:f.fy, fm:f.fm}); });
     } else {
       out.push({id:''+g.id, metaId:g.id, nombre:g.nombre, etapa:null, moneda:g.moneda, tier:g.tier,
-        monto:Math.max(0,g.monto-g.ahorrado), ahorrado:0, prioridad:g.prioridad, fy:g.fy, fm:g.fm});
+        monto:g.tier==='protegido'?g.monto:Math.max(0,g.monto-g.ahorrado), ahorrado:0, prioridad:g.prioridad, fy:g.fy, fm:g.fm});
     }
   });
   return out;
@@ -582,19 +624,19 @@ function renderBuckets(){
     .sort(function(a,b){return a.prioridad-b.prioridad;});
   var totRes=0;
   prot.forEach(function(g){
-    totRes+=g.ahorrado;
-    var pct=Math.min(100, g.ahorrado/Math.max(g.monto,1)*100);
+    var et=tieneEtapas(g), ap=apartadoDe(g), pagado=et?g.ahorrado:0;
+    totRes+=ap;
+    var pct=Math.min(100, (pagado+ap)/Math.max(g.monto,1)*100);
     var el=document.createElement('div'); el.className='bucket';
     el.innerHTML='<div class="r1"><span class="nm">'+g.nombre+'</span><span class="pctm">'+pct.toFixed(0)+'%</span></div>'+
       '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
       '<div class="r2"><span>Apartado</span>'+
-      ((g.submetas&&g.submetas.length)
-        ? '<input type="number" value="'+(g.ahorrado||'')+'" readonly style="opacity:.6">'
-        : '<input type="number" inputmode="decimal" placeholder="0" value="'+(g.ahorrado||'')+'" data-id="'+g.id+'" onfocus="this.select()">')+
-      '<span class="of">de '+fMon(g.monto,g.moneda)+'</span></div>';
+      '<input type="number" inputmode="decimal" placeholder="0" value="'+(ap||'')+'" data-id="'+g.id+'" onfocus="this.select()">'+
+      '<span class="of">de '+fMon(Math.max(0,g.monto-pagado),g.moneda)+'</span></div>'+
+      (pagado>0?'<div class="hint">Ya pagaste '+fMon(pagado,g.moneda)+' en etapas, de un total de '+fMon(g.monto,g.moneda)+'.</div>':'');
     var inp=el.querySelector('input');
-    if(!inp.readOnly) inp.addEventListener('change',function(){
-      g.ahorrado=parseFloat(this.value)||0; saveMetas(); pushMeta(g); render();
+    inp.addEventListener('change',function(){
+      var v=Math.max(0,parseFloat(this.value)||0); if(et) g.apartado=v; else g.ahorrado=v; saveMetas(); pushMeta(g); render();
     });
     cont.appendChild(el);
   });
@@ -691,7 +733,7 @@ function renderMetas(){
     el.querySelector('.chk').addEventListener('click',function(){
       if((g.submetas||[]).length){
         var allDone=g.submetas.every(function(s){return s.hecha;});
-        g.submetas.forEach(function(s){s.hecha=!allDone;});
+        g.submetas.forEach(function(s){setHecha(g,s,!allDone);});
         g.ahorrado=sumaHechas(g.submetas);
       } else {
         g.ahorrado = (g.ahorrado>=g.monto) ? 0 : g.monto; // resuelta = pagada al 100%
@@ -703,7 +745,7 @@ function renderMetas(){
     var stg=el.querySelector('.subtoggle'); if(stg) stg.addEventListener('click',function(){el.querySelector('.subwrap').classList.toggle('on');});
     el.querySelectorAll('.subchk .cb').forEach(function(btn){btn.addEventListener('click',function(){
       var i=+btn.parentNode.getAttribute('data-i');
-      g.submetas[i].hecha=!g.submetas[i].hecha;
+      setHecha(g,g.submetas[i],!g.submetas[i].hecha);
       g.ahorrado=sumaHechas(g.submetas);
       saveMetas(); pushMeta(g); render();
     });});
@@ -733,7 +775,7 @@ function renderAportes(){
 /* ============ PROYECCIÓN ============ */
 function targetUSD(g,m){if(g.moneda==='USD')return g.monto;return (g.monto/POSICION.mep)*Math.pow(1+PR.drift,m/12);}
 function ahorrUSD(g){return g.moneda==='USD'?g.ahorrado:g.ahorrado/POSICION.mep;}
-function ingreso(m,tier){return tier==='protegido'?ingresoProt(m):(ingresoMesTot(m)-ingresoProt(m));}
+function ingreso(m,tier){return (tier==='protegido'?ingresoProt(m):(ingresoMesTot(m)-ingresoProt(m)))-compromisoMensual(m,tier);}
 function poolProj(goals,start,tier,H){
   var rm=Math.pow(1+PR.r,1/12)-1,C=[start];for(var m=1;m<=H;m++)C[m]=(C[m-1]+ingreso(m,tier))*(1+rm);
   var order=goals.slice().sort(function(a,b){return objMes(a)-objMes(b)||a.prioridad-b.prioridad;});
@@ -751,7 +793,7 @@ function renderProj(){
   var sP=reservado('USD')+reservado('ARS')/POSICION.mep;
   var sC=disponible('USD')+disponible('ARS')/POSICION.mep;
   var pp=poolProj(prot,sP,'protegido',H), pc=poolProj(corto,sC,'corto',H);
-  var total=[]; for(var m=0;m<=H;m++) total[m]=pp.C[m]+pc.C[m];
+  var SM=serieMensual(H), total=[]; for(var m=0;m<=H;m++) total[m]=pp.C[m]+pc.C[m]+SM[m];
   var bands=pp.bands.concat(pc.bands);
   renderProjResumen(pp,pc,total,H);
   var marks=bands.map(function(b){
@@ -776,6 +818,8 @@ function renderProjResumen(pp,pc,total,H){
     '<div class="pstat"><span>Proyectado a fin de</span><b class="num">'+proy.map(function(p){return p.y+': '+fUSDk(p.v);}).join(' · ')+'</b></div>'+
     '<div class="psub">Objetivos protegidos</div>'+(protRows||'<div class="psub2">—</div>')+
     '<div class="pstat" style="margin-top:8px"><span>Corto plazo a tiempo</span><b>'+ok+' / '+pc.bands.length+'</b></div>';
+  var cm=compromisoMensual(1,'protegido')+compromisoMensual(1,'corto');
+  if(cm>0) h+='<div class="pstat"><span>Aportes mensuales de planes</span><b>'+fUSD(cm)+'/mes</b></div>';
   document.getElementById('projResumen').innerHTML=h;
 }
 function clColor(cl){return cl==='hoy'?getVar('--ok'):cl==='proy'?getVar('--warn'):cl==='tarde'?getVar('--tarde'):getVar('--bad');}
@@ -839,7 +883,7 @@ function abrirMeta(id){editId=id;PENDING_LINK=null;var g=id!=null?METAS.filter(f
   document.getElementById('f-ahorrado').value=g?g.ahorrado:0;document.getElementById('f-moneda').value=g?g.moneda:'USD';
   document.getElementById('f-fecha').value=g?(g.fy+'-'+String(g.fm).padStart(2,'0')):'';
   document.getElementById('f-detalle').value=g?(g.detalle||''):'';
-  subEdit = (g&&g.submetas)?g.submetas.map(function(s){return {desc:s.desc,monto:s.monto,hecha:!!s.hecha,fy:s.fy,fm:s.fm};}):[];
+  subEdit = (g&&g.submetas)?g.submetas.map(function(s){return {desc:s.desc,monto:s.monto,hecha:!!s.hecha,usado:s.usado,fy:s.fy,fm:s.fm};}):[];
   renderSubEditor();
   setSeg('f-tier',g?g.tier:'corto');
   setSeg('f-estado', g&&g.ahorrado>=g.monto?'resuelta':'abierta');
@@ -887,7 +931,7 @@ document.getElementById('mmSave').addEventListener('click',function(){
   if(!nombre||!fecha){document.getElementById('f-nombre').focus();return;}
   var monto=parseFloat(document.getElementById('f-monto').value)||0;
   var subs=subEdit.filter(function(s){return (s.desc&&s.desc.trim())||s.monto;})
-    .map(function(s){return {desc:(s.desc||'').trim(),monto:Number(s.monto)||0,hecha:!!s.hecha,fy:s.fy||undefined,fm:s.fm||undefined};});
+    .map(function(s){return {desc:(s.desc||'').trim(),monto:Number(s.monto)||0,hecha:!!s.hecha,usado:s.usado||undefined,fy:s.fy||undefined,fm:s.fm||undefined};});
   var ahorrado, fy=parseInt(fecha.split('-')[0],10), fm=parseInt(fecha.split('-')[1],10);
   if(subs.length){ monto=subs.reduce(function(x,s){return x+s.monto;},0); ahorrado=sumaHechas(subs);
     // fin de la meta = última etapa datada
@@ -899,6 +943,13 @@ document.getElementById('mmSave').addEventListener('click',function(){
   var d={nombre:nombre,tier:getSeg('f-tier'),moneda:document.getElementById('f-moneda').value,
     monto:monto,ahorrado:ahorrado,submetas:subs,fy:fy,fm:fm,
     detalle:document.getElementById('f-detalle').value};
+  // al sumar o sacar etapas, lo apartado se conserva
+  var previa=editId!=null?METAS.filter(function(x){return x.id===editId;})[0]:null, teniaEt=!!previa&&tieneEtapas(previa);
+  if(d.tier==='protegido'){
+    if(subs.length&&!teniaEt) d.apartado=parseFloat(document.getElementById('f-ahorrado').value)||0;
+    if(!subs.length&&teniaEt&&getSeg('f-estado')!=='resuelta') d.ahorrado=Number(previa.apartado)||0;
+  }
+  if(!subs.length) d.apartado=0;
   var saved;
   if(editId!=null){saved=METAS.filter(function(x){return x.id===editId;})[0];Object.assign(saved,d);}
   else{d.id=(METAS.reduce(function(a,x){return Math.max(a,x.id);},0)||0)+1;d.prioridad=100;METAS.push(d);saved=d;}
@@ -983,6 +1034,11 @@ document.querySelectorAll('#inclPlanes button').forEach(function(b){b.addEventLi
 /* ============ PLANES ============ */
 function planById(id){for(var i=0;i<PLANES.length;i++)if(PLANES[i].id===id)return PLANES[i];return null;}
 function metaById(id){for(var i=0;i<METAS.length;i++)if(METAS[i].id===id)return METAS[i];return null;}
+function esMensual(p){return p.tipo==='mensual';}
+function hitoMonetario(h){return (Number(h.monto)||0)>0;}
+function ymKey(y,m){return y+'-'+String(m).padStart(2,'0');}
+function mesIdx(fy,fm){return (fy-INICIO.y)*12+(fm-INICIO.m);}
+function planShare(p){var s=(p.share==null||p.share==='')?100:Number(p.share);return Math.max(0,Math.min(100,isNaN(s)?100:s))/100;}
 // estado de un hito: logrado | activo | listo | futuro
 function hitoEstado(p,i){
   var h=p.hitos[i];
@@ -991,94 +1047,176 @@ function hitoEstado(p,i){
   if(h.activacion!=='manual'){ if(i===0) return 'listo'; return hitoEstado(p,i-1)==='logrado'?'listo':'futuro'; }
   return 'futuro';
 }
-// mantiene "logrado" persistido aunque después se borre la meta; desvincula metas borradas sin lograr
+// mantiene "logrado" aunque después se borre la meta; desvincula metas borradas sin lograr
 function syncPlanes(){
-  if(!METAS.length) return; // sin metas cargadas no tocamos vínculos
-  PLANES.forEach(function(p){ var ch=false;
+  if(!METAS.length) return;
+  PLANES.forEach(function(p){ if(esMensual(p)) return; var ch=false;
     (p.hitos||[]).forEach(function(h){ if(h.metaId==null) return; var g=metaById(h.metaId);
       if(g){ var lg=esResuelta(g); if(!!h.logrado!==lg){h.logrado=lg;ch=true;} }
       else if(!h.logrado){ h.metaId=null; ch=true; } });
     if(ch){savePlanes();pushPlan(p);} });
 }
-function planLinks(){var m={};PLANES.forEach(function(p){(p.hitos||[]).forEach(function(h,i){if(h.metaId!=null)m[h.metaId]={plan:p.nombre,pos:i+1,n:p.hitos.length};});});return m;}
+function planLinks(){var m={};PLANES.forEach(function(p){ if(esMensual(p)) return; (p.hitos||[]).forEach(function(h,i){if(h.metaId!=null)m[h.metaId]={plan:p.nombre,pos:i+1,n:p.hitos.length};});});return m;}
 function horizonteMes(p){return p.hy?((p.hy-INICIO.y)*12+(12-INICIO.m)):Infinity;}
 function hitoFechaObj(p,h){ if(h.fy) return {fy:h.fy,fm:h.fm}; if(p.hy) return {fy:p.hy,fm:12}; var d=mOff(120); return {fy:d.y,fm:d.moy}; }
-// hitos no activados como items de proyección
+
+/* --- planes de aporte mensual: compromiso que sale del flujo para metas --- */
+function mensualActivoEn(p,m){
+  if(!esMensual(p)||p.activo===false) return false;
+  var d0=p.dfy?mesIdx(p.dfy,p.dfm):0, d1=p.hfy?mesIdx(p.hfy,p.hfm):Infinity;
+  return m>=Math.max(1,d0) && m<=d1; // el mes actual ya está reflejado en la posición
+}
+function compromisoMensual(m,tier){
+  var t=0; PLANES.forEach(function(p){ if(!mensualActivoEn(p,m)) return; if((p.tier||'protegido')!==tier) return;
+    var v=Number(p.monto)||0; t+=(p.moneda==='ARS'?v/POSICION.mep:v); });
+  return t;
+}
+function serieMensual(H){ var rm=Math.pow(1+PR.r,1/12)-1, S=[0];
+  for(var m=1;m<=H;m++) S[m]=(S[m-1]+compromisoMensual(m,'protegido')+compromisoMensual(m,'corto'))*(1+rm); return S; }
+
+// hitos con ahorro no activados, como items de proyección
 function itemsPlanes(){
   var out=[];
-  PLANES.forEach(function(p){ (p.hitos||[]).forEach(function(h,i){ var st=hitoEstado(p,i); if(st!=='futuro'&&st!=='listo') return;
+  PLANES.forEach(function(p){ if(esMensual(p)) return; (p.hitos||[]).forEach(function(h,i){ var st=hitoEstado(p,i);
+    if((st!=='futuro'&&st!=='listo')||!hitoMonetario(h)) return;
     var f=hitoFechaObj(p,h);
     out.push({id:'pl_'+p.id+'_'+i, metaId:'pl_'+p.id+'_'+i, nombre:'🗺️ '+h.nombre, etapa:null, moneda:h.moneda||'USD',
       tier:h.tier||'protegido', monto:Number(h.monto)||0, ahorrado:0, prioridad:999, fy:f.fy, fm:f.fm}); }); });
   return out;
 }
-// fecha estimada de cada hito no activado: se encola detrás de las metas actuales de su bolsillo, en orden del plan
+// fechas estimadas: primero se cubren las metas actuales; después cada plan avanza EN PARALELO con su % del excedente
 function estimarPlanes(){
-  var H=240, out={}, base=itemsPendientes();
+  var H=240, out={}, base=itemsPendientes(), rm=Math.pow(1+PR.r,1/12)-1;
   ['protegido','corto'].forEach(function(tier){
     var esP=tier==='protegido';
     var cola=base.filter(function(it){return (it.tier==='protegido')===esP;})
-      .sort(function(a,b){return objMes(a)-objMes(b)||a.prioridad-b.prioridad;})
-      .map(function(it){return {key:null,mid:it.metaId,need:needUSD(it)};});
-    PLANES.forEach(function(p){(p.hitos||[]).forEach(function(h,i){ var st=hitoEstado(p,i);
-      if((st==='futuro'||st==='listo') && ((h.tier||'protegido')==='protegido')===esP)
-        cola.push({key:p.id+'_'+i, need:needUSD({moneda:h.moneda||'USD',monto:Number(h.monto)||0,ahorrado:0})}); });});
+      .sort(function(a,b){return objMes(a)-objMes(b)||a.prioridad-b.prioridad;});
     var start=esP?(reservado('USD')+reservado('ARS')/POSICION.mep):(disponible('USD')+disponible('ARS')/POSICION.mep);
-    var rm=Math.pow(1+PR.r,1/12)-1, C=[start]; for(var m=1;m<=H;m++) C[m]=(C[m-1]+ingreso(m,tier))*(1+rm);
-    var acc=0, idx=0;
-    for(var m2=0;m2<=H&&idx<cola.length;m2++){ while(idx<cola.length&&C[m2]>=acc+cola[idx].need){ acc+=cola[idx].need;
-        var q=cola[idx]; if(q.key)out[q.key]=m2; else { var k='m_'+q.mid; out[k]=Math.max(out[k]||0,m2); } idx++; } }
-    for(;idx<cola.length;idx++){ var q2=cola[idx]; if(q2.key) out[q2.key]=Infinity; else out['m_'+q2.mid]=Infinity; }
+    var C=[start]; for(var m=1;m<=H;m++) C[m]=(C[m-1]+ingreso(m,tier))*(1+rm);
+    var acc=0, idx=0, baseDone=cola.length?null:0;
+    for(var m2=0;m2<=H&&idx<cola.length;m2++){
+      while(idx<cola.length&&C[m2]>=acc+needUSD(cola[idx])){ acc+=needUSD(cola[idx]); var k='m_'+cola[idx].metaId; out[k]=Math.max(out[k]||0,m2); idx++; }
+      if(idx>=cola.length) baseDone=m2;
+    }
+    for(;idx<cola.length;idx++) out['m_'+cola[idx].metaId]=Infinity;
+    PLANES.forEach(function(p){ if(esMensual(p)) return; var share=planShare(p), need=0;
+      (p.hitos||[]).forEach(function(h,i){ var st=hitoEstado(p,i);
+        if((st!=='futuro'&&st!=='listo')||!hitoMonetario(h)) return;
+        if(((h.tier||'protegido')==='protegido')!==esP) return;
+        var key=p.id+'_'+i;
+        if(baseDone===null||share<=0){ out[key]=Infinity; return; }
+        need+=needUSD({moneda:h.moneda||'USD',monto:Number(h.monto)||0,ahorrado:0});
+        var e=Infinity; for(var m3=baseDone;m3<=H;m3++){ if(share*(C[m3]-acc)>=need-0.5){ e=m3; break; } }
+        out[key]=e; });
+    });
   });
   return out;
 }
+function marcarHecho(pid,i){ var p=planById(pid); if(!p) return; var h=p.hitos[i]; h.logrado=!h.logrado; savePlanes(); pushPlan(p); render(); }
+function marcarMes(pid){ var p=planById(pid); if(!p) return; var k=ymKey(INICIO.y,INICIO.m); p.cumplidos=p.cumplidos||[];
+  var ix=p.cumplidos.indexOf(k); if(ix>=0) p.cumplidos.splice(ix,1); else p.cumplidos.push(k); savePlanes(); pushPlan(p); render(); }
+
 function renderPlanAlert(){
   var rows=[];
-  PLANES.forEach(function(p){(p.hitos||[]).forEach(function(h,i){ if(hitoEstado(p,i)==='listo')
-    rows.push('<div class="par"><span>🗺️ <b>'+p.nombre+'</b>: listo para activar <b>'+h.nombre+'</b></span><button class="actbtn hot" data-p="'+p.id+'" data-i="'+i+'">Activar</button></div>'); });});
+  PLANES.forEach(function(p){ if(esMensual(p)) return; (p.hitos||[]).forEach(function(h,i){ if(hitoEstado(p,i)!=='listo') return;
+    var mon=hitoMonetario(h);
+    rows.push('<div class="par"><span>🗺️ <b>'+p.nombre+'</b>: '+(mon?'listo para activar':'siguiente paso')+' <b>'+h.nombre+'</b></span>'+
+      '<button class="actbtn hot" data-p="'+p.id+'" data-i="'+i+'" data-a="'+(mon?'act':'done')+'">'+(mon?'Activar':'Hecho')+'</button></div>'); });});
   var el=document.getElementById('planAlert');
   el.style.display=rows.length?'':'none'; el.innerHTML=rows.join('');
-  el.querySelectorAll('.actbtn').forEach(function(b){b.addEventListener('click',function(){activarHito(+b.dataset.p,+b.dataset.i);});});
+  el.querySelectorAll('.actbtn').forEach(function(b){b.addEventListener('click',function(){
+    if(b.dataset.a==='done') marcarHecho(+b.dataset.p,+b.dataset.i); else activarHito(+b.dataset.p,+b.dataset.i);});});
 }
+
+function renderPlanMensual(p,el){
+  var k0=ymKey(INICIO.y,INICIO.m), cum=p.cumplidos||[], hecho=cum.indexOf(k0)>=0;
+  var d0=p.dfy?mesIdx(p.dfy,p.dfm):0, mon=Number(p.monto)||0, rm=Math.pow(1+PR.r,1/12)-1;
+  var strip='';
+  for(var k=5;k>=0;k--){ var d=mOff(-k), key=ymKey(d.y,d.moy), cls;
+    if(-k<d0) cls='na'; else if(cum.indexOf(key)>=0) cls='ok'; else cls=(k===0?'pend':'no');
+    strip+='<span class="mcell"><span class="mdot '+cls+'"></span><span class="ml">'+MESES[d.moy-1]+'</span></span>'; }
+  var transc=0; for(var j=Math.max(0,d0);j<=0;j++) transc++; // meses que ya debieron cumplirse (incluye el actual)
+  var ok=cum.filter(function(x){var a=x.split('-');return mesIdx(+a[0],+a[1])<=0;}).length;
+  var acum=ok*mon;
+  var meta='';
+  if(p.hfy){ var n=mesIdx(p.hfy,p.hfm), fv=0; for(var m=1;m<=n;m++) fv=(fv+(m>=Math.max(1,d0)?mon:0))*(1+rm);
+    meta='Si cumplís hasta '+MESES[p.hfm-1]+' '+p.hfy+', sumás <b>'+fMon(acum+fv,p.moneda||'USD')+'</b> más.'; }
+  else { var fv12=0; for(var m4=1;m4<=12;m4++) fv12=(fv12+mon)*(1+rm); meta='Sostenido 12 meses más: <b>+'+fMon(fv12,p.moneda||'USD')+'</b>.'; }
+  el.innerHTML='<div class="ph"><span class="pnm">'+p.nombre+'</span>'+(p.activo===false?'<span class="pbadge">pausado</span>':'')+'<button class="ped">⋯</button></div>'+
+    '<div class="pmeta">aporte mensual · '+fMon(mon,p.moneda||'USD')+'/mes · '+((p.tier||'protegido')==='protegido'?'protegido':'corto')+
+      (p.dfy?' · desde '+MESES[p.dfm-1]+' '+p.dfy:'')+(p.hfy?' · hasta '+MESES[p.hfm-1]+' '+p.hfy:'')+'</div>'+
+    '<div class="mstrip">'+strip+'</div>'+
+    '<div class="pres">Cumpliste <b>'+ok+' de '+Math.max(transc,ok)+'</b> meses · marcado <b>'+fMon(acum,p.moneda||'USD')+'</b>. '+meta+'</div>'+
+    (p.notas?'<button class="detbtn">ⓘ notas</button><div class="detbox">'+String(p.notas).replace(/</g,'&lt;')+'</div>':'')+
+    (0>=d0&&p.activo!==false?'<button class="actbtn'+(hecho?'':' hot')+' mbtn">'+(hecho?'✓ '+MESES[INICIO.m-1]+' cumplido · deshacer':'Marcar '+MESES[INICIO.m-1]+' como cumplido')+'</button>':'');
+  el.querySelector('.ped').addEventListener('click',function(){abrirPlan(p.id);});
+  var db=el.querySelector('.detbtn'); if(db) db.addEventListener('click',function(){el.querySelector('.detbox').classList.toggle('on');});
+  var mb=el.querySelector('.mbtn'); if(mb) mb.addEventListener('click',function(){marcarMes(p.id);});
+}
+
 function renderPlanes(){
   var cont=document.getElementById('planList');
   if(!PLANES.length){cont.innerHTML='<div class="empty">Todavía no armaste ningún plan.</div>';return;}
   var est=estimarPlanes(), R=reachability(), P=protReach();
   cont.innerHTML='';
+  // aviso si los planes con ahorro pendiente se reparten más del 100% del excedente de un bolsillo
+  var sum={protegido:0,corto:0};
+  PLANES.forEach(function(p){ if(esMensual(p)) return; var tiers={};
+    (p.hitos||[]).forEach(function(h,i){ var st=hitoEstado(p,i); if((st==='futuro'||st==='listo')&&hitoMonetario(h)) tiers[h.tier||'protegido']=1; });
+    Object.keys(tiers).forEach(function(t){ sum[t]+=planShare(p)*100; }); });
+  var warn=[]; if(sum.protegido>100) warn.push('protegido ('+Math.round(sum.protegido)+'%)'); if(sum.corto>100) warn.push('corto ('+Math.round(sum.corto)+'%)');
+  if(warn.length){ var w=document.createElement('div'); w.className='planwarn';
+    w.innerHTML='Tus planes se reparten más del 100% del excedente en '+warn.join(' y ')+'. Cada fecha asume que ese plan usa su parte completa, así que en conjunto son optimistas: ajustá el "% del excedente" de cada plan.';
+    cont.appendChild(w); }
+  var comp=compromisoMensual(1,'protegido')+compromisoMensual(1,'corto');
+  if(comp>0){ var c2=document.createElement('div'); c2.className='synced'; c2.style.marginBottom='12px';
+    c2.innerHTML='Aportes mensuales comprometidos: <b>'+fUSD(comp)+'/mes</b>. Salen del flujo disponible para tus metas.'; cont.appendChild(c2); }
+
   PLANES.forEach(function(p){
-    var n=(p.hitos||[]).length, hz=horizonteMes(p), lg=0, enHz=0, ultima=-1, sinFecha=false;
+    var el=document.createElement('div'); el.className='plancard'+(esMensual(p)?' pm':'');
+    if(esMensual(p)){ renderPlanMensual(p,el); cont.appendChild(el); return; }
+    var n=(p.hitos||[]).length, hz=horizonteMes(p), lg=0, nMon=0, enHz=0, ultima=-1, sinFecha=false;
     var rows=(p.hitos||[]).map(function(h,i){
-      var st=hitoEstado(p,i), info='', right='', btn='';
-      if(st==='logrado'){ lg++; enHz++; info='logrado'; }
+      var st=hitoEstado(p,i), mon=hitoMonetario(h), info='', btn='';
+      if(mon) nMon++;
+      if(st==='logrado'){ lg++; if(mon) enHz++; info=h.metaId!=null?'logrado':'hecho'; }
       else if(st==='activo'){ var g=metaById(h.metaId), cl=(g.tier==='protegido'?P.metaMap:R.metaMap)[g.id]||'no';
         var pct=Math.min(100,g.ahorrado/Math.max(g.monto,1)*100);
         var ea=est['m_'+g.id]; if(ea===undefined) ea=objMes(g);
         info='<span class="rdot '+cl+'"></span>activo · '+pct.toFixed(0)+'% · '+(ea===Infinity?'no alcanza en 20 años':'fondeada '+fMesAño(ea));
         if(ea===Infinity) sinFecha=true; else { if(ea<=hz) enHz++; ultima=Math.max(ultima,ea); } }
+      else if(!mon){ info=(st==='listo'?'siguiente paso · ':'')+'sin ahorro';
+        btn='<button class="actbtn'+(st==='listo'?' hot':'')+'" data-i="'+i+'" data-a="done">Hecho</button>'; }
       else { var e=est[p.id+'_'+i];
         if(e===Infinity||e===undefined){ info='no alcanza en 20 años'; sinFecha=true; }
         else { info='est. '+fMesAño(e)+(e>hz?' · después del horizonte':''); if(e<=hz) enHz++; ultima=Math.max(ultima,e); }
-        if(st==='listo'){ info='listo para activar · '+info; btn='<button class="actbtn hot" data-i="'+i+'">Activar</button>'; }
-        else btn='<button class="actbtn" data-i="'+i+'">Activar</button>'; }
-      right='<span class="hm">'+(h.monto?fMon(Number(h.monto),h.moneda||'USD'):'')+'</span>';
-      return '<div class="hrow '+st+'"><span class="hst '+st+'">'+(st==='logrado'?'✓':(i+1))+'</span>'+
-        '<div class="hb"><div class="hn">'+h.nombre+'</div><div class="hi">'+info+'</div></div>'+right+btn+'</div>';
+        if(st==='listo') info='listo para activar · '+info;
+        btn='<button class="actbtn'+(st==='listo'?' hot':'')+'" data-i="'+i+'" data-a="act">Activar</button>'; }
+      var togl=(st==='logrado'&&h.metaId==null)?' tog" data-i="'+i:'';
+      return '<div class="hrow '+st+'"><span class="hst '+st+togl+'">'+(st==='logrado'?'✓':(i+1))+'</span>'+
+        '<div class="hb"><div class="hn">'+h.nombre+'</div><div class="hi">'+info+'</div></div>'+
+        '<span class="hm">'+(mon?fMon(Number(h.monto),h.moneda||'USD'):'')+'</span>'+btn+'</div>';
     }).join('');
     var res;
     if(!n) res='Sin hitos todavía.';
     else if(lg===n) res='<span class="ok">Plan completo.</span>';
-    else if(sinFecha) res='Con el ritmo actual de ahorro <b class="bad">no completás el plan</b> en los próximos 20 años: revisá montos o el split del bono.';
-    else res='Al ritmo actual completás el plan en <b>'+fMesAño(ultima)+'</b>'+(p.hy?(ultima<=hz?' — <span class="ok">antes del horizonte '+p.hy+'</span>':' — <span class="bad">'+(ultima-hz)+' meses después del horizonte '+p.hy+'</span>'):'')+'. Llegás a <b>'+enHz+' de '+n+'</b> hitos dentro del horizonte.';
-    var el=document.createElement('div'); el.className='plancard';
+    else if(!nMon) res='<b>'+lg+' de '+n+'</b> pasos hechos. Este plan no requiere ahorro.';
+    else if(sinFecha) res='Con tu ritmo de ahorro y '+Math.round(planShare(p)*100)+'% del excedente <b class="bad">no completás los hitos con ahorro</b> en 20 años: revisá montos, el % o el split del bono.';
+    else if(ultima<0) res='<b>'+lg+' de '+n+'</b> hitos logrados.';
+    else res='Con '+Math.round(planShare(p)*100)+'% del excedente completás los hitos con ahorro en <b>'+fMesAño(ultima)+'</b>'+
+      (p.hy?(ultima<=hz?' — <span class="ok">antes del horizonte '+p.hy+'</span>':' — <span class="bad">'+(ultima-hz)+' meses después del horizonte '+p.hy+'</span>'):'')+
+      '. Llegás a <b>'+enHz+' de '+nMon+'</b> dentro del horizonte.';
     el.innerHTML='<div class="ph"><span class="pnm">'+p.nombre+'</span><button class="ped">⋯</button></div>'+
-      '<div class="pmeta">'+(p.hy?'horizonte '+p.hy+' · ':'')+lg+' de '+n+' logrados</div>'+
+      '<div class="pmeta">'+(p.hy?'horizonte '+p.hy+' · ':'')+lg+' de '+n+' logrados'+(planShare(p)<1&&nMon?' · '+Math.round(planShare(p)*100)+'% del excedente':'')+'</div>'+
       '<div class="pbar"><i style="width:'+(n?lg/n*100:0)+'%"></i></div>'+
       '<div class="pres">'+res+'</div>'+
       (p.notas?'<button class="detbtn">ⓘ notas</button><div class="detbox">'+String(p.notas).replace(/</g,'&lt;')+'</div>':'')+
       '<div class="ptl">'+rows+'</div>';
     el.querySelector('.ped').addEventListener('click',function(){abrirPlan(p.id);});
     var db=el.querySelector('.detbtn'); if(db) db.addEventListener('click',function(){el.querySelector('.detbox').classList.toggle('on');});
-    el.querySelectorAll('.actbtn').forEach(function(b){b.addEventListener('click',function(){activarHito(p.id,+b.dataset.i);});});
+    el.querySelectorAll('.actbtn').forEach(function(b){b.addEventListener('click',function(){
+      if(b.dataset.a==='done') marcarHecho(p.id,+b.dataset.i); else activarHito(p.id,+b.dataset.i);});});
+    el.querySelectorAll('.hst.tog').forEach(function(b){b.addEventListener('click',function(){ if(confirm('¿Desmarcar este paso como hecho?')) marcarHecho(p.id,+b.dataset.i);});});
     cont.appendChild(el);
   });
 }
@@ -1100,31 +1238,43 @@ function activarHito(pid,i){
 }
 /* --- editor de plan --- */
 var planEditId=null, hitosEdit=[];
+function setPlanTipo(t){ setSeg('pl-tipo',t);
+  document.getElementById('plBoxHitos').style.display=t==='mensual'?'none':'';
+  document.getElementById('plBoxMensual').style.display=t==='mensual'?'':'none'; }
+function monthVal(y,m){return y?y+'-'+String(m).padStart(2,'0'):'';}
 function abrirPlan(id){
   planEditId=id; var p=id!=null?planById(id):null;
   document.getElementById('mpTitle').textContent=p?'Editar plan':'Nuevo plan';
   document.getElementById('pl-nombre').value=p?p.nombre:'';
   document.getElementById('pl-hy').value=p&&p.hy?p.hy:'';
+  document.getElementById('pl-share').value=p&&p.share!=null&&p.share!==''?p.share:100;
   document.getElementById('pl-notas').value=p?(p.notas||''):'';
-  hitosEdit=p?JSON.parse(JSON.stringify(p.hitos||[])):[{nombre:'',monto:0,moneda:'USD',tier:'protegido',activacion:'previo'}];
+  document.getElementById('pl-mmonto').value=p&&esMensual(p)?(p.monto||''):'';
+  document.getElementById('pl-mmoneda').value=p&&esMensual(p)?(p.moneda||'USD'):'USD';
+  document.getElementById('pl-mtier').value=p&&esMensual(p)?(p.tier||'protegido'):'protegido';
+  document.getElementById('pl-mdesde').value=p&&esMensual(p)?monthVal(p.dfy,p.dfm):monthVal(INICIO.y,INICIO.m);
+  document.getElementById('pl-mhasta').value=p&&esMensual(p)?monthVal(p.hfy,p.hfm):'';
+  setSeg('pl-mactivo',p&&esMensual(p)&&p.activo===false?'no':'si');
+  hitosEdit=p&&!esMensual(p)?JSON.parse(JSON.stringify(p.hitos||[])):[{nombre:'',monto:0,moneda:'USD',tier:'protegido',activacion:'previo'}];
   renderHitosEditor();
+  setPlanTipo(p&&esMensual(p)?'mensual':'hitos');
   document.getElementById('plDel').style.display=p?'block':'none';
   document.getElementById('modalPlan').classList.add('on');
 }
 function renderHitosEditor(){
   var c=document.getElementById('plHitos'); c.innerHTML='';
-  var usados={}; PLANES.forEach(function(p){ if(p.id===planEditId) return; (p.hitos||[]).forEach(function(h){ if(h.metaId!=null) usados[h.metaId]=1; }); });
+  var usados={}; PLANES.forEach(function(p){ if(p.id===planEditId||esMensual(p)) return; (p.hitos||[]).forEach(function(h){ if(h.metaId!=null) usados[h.metaId]=1; }); });
   hitosEdit.forEach(function(h,i){
     var opts='<option value="">— sin vincular —</option>'+METAS.filter(function(g){return !usados[g.id];}).map(function(g){
       return '<option value="'+g.id+'"'+(h.metaId===g.id?' selected':'')+'>'+String(g.nombre).replace(/</g,'&lt;')+'</option>';}).join('');
     var row=document.createElement('div'); row.className='hedit';
     row.innerHTML='<div class="hh">Hito '+(i+1)+'<span class="sp"></span>'+(i>0?'<button type="button" class="up">↑</button>':'')+'<button type="button" class="x">✕</button></div>'+
       '<input class="n" type="text" placeholder="Ej. Fuente #2: alquiler" value="'+String(h.nombre||'').replace(/"/g,'&quot;')+'">'+
-      '<div class="g2"><div><div class="lb">Monto estimado</div><input class="m" type="number" inputmode="decimal" placeholder="0" value="'+(h.monto||'')+'" onfocus="this.select()"></div>'+
+      '<div class="g2"><div><div class="lb">Monto (0 = sin ahorro)</div><input class="m" type="number" inputmode="decimal" placeholder="0" value="'+(h.monto||'')+'" onfocus="this.select()"></div>'+
         '<div><div class="lb">Moneda</div><select class="c"><option value="USD">USD</option><option value="ARS">ARS</option></select></div></div>'+
       '<div class="g2"><div><div class="lb">Bolsillo</div><select class="t"><option value="protegido">Protegido</option><option value="corto">Corto plazo</option></select></div>'+
         '<div><div class="lb">Se activa</div><select class="a"><option value="previo">Al lograr el anterior</option><option value="manual">A mano</option></select></div></div>'+
-      '<div class="g2"><div><div class="lb">Fecha objetivo (opc.)</div><input class="f" type="month" value="'+(h.fy?h.fy+'-'+String(h.fm).padStart(2,'0'):'')+'"></div>'+
+      '<div class="g2"><div><div class="lb">Fecha objetivo (opc.)</div><input class="f" type="month" value="'+monthVal(h.fy,h.fm)+'"></div>'+
         '<div><div class="lb">Vincular a meta</div><select class="v">'+opts+'</select></div></div>';
     row.querySelector('.c').value=h.moneda||'USD';
     row.querySelector('.t').value=h.tier||'protegido';
@@ -1143,14 +1293,28 @@ function renderHitosEditor(){
     c.appendChild(row);
   });
 }
+document.querySelectorAll('#pl-tipo button').forEach(function(b){b.addEventListener('click',function(){setPlanTipo(b.dataset.v);});});
+document.querySelectorAll('#pl-mactivo button').forEach(function(b){b.addEventListener('click',function(){setSeg('pl-mactivo',b.dataset.v);});});
 document.getElementById('plAddHito').addEventListener('click',function(){hitosEdit.push({nombre:'',monto:0,moneda:'USD',tier:'protegido',activacion:'previo'});renderHitosEditor();});
 document.getElementById('plSave').addEventListener('click',function(){
   var nombre=document.getElementById('pl-nombre').value.trim(); if(!nombre){document.getElementById('pl-nombre').focus();return;}
-  var hitos=hitosEdit.filter(function(h){return (h.nombre&&h.nombre.trim())||h.metaId!=null;})
-    .map(function(h){var o={nombre:(h.nombre||'').trim()||'Hito',monto:Number(h.monto)||0,moneda:h.moneda||'USD',tier:h.tier||'protegido',activacion:h.activacion||'previo'};
-      if(h.fy){o.fy=h.fy;o.fm=h.fm;} if(h.metaId!=null){o.metaId=h.metaId; if(h.logrado)o.logrado=true;} else if(h.logrado){o.logrado=true;} return o;});
-  var d={nombre:nombre,hy:parseInt(document.getElementById('pl-hy').value,10)||0,notas:document.getElementById('pl-notas').value,hitos:hitos};
-  var p; if(planEditId!=null){p=planById(planEditId);Object.assign(p,d);} else {d.id=Date.now();PLANES.push(d);p=d;}
+  var tipo=getSeg('pl-tipo')||'hitos', notas=document.getElementById('pl-notas').value, d;
+  var prev=planEditId!=null?planById(planEditId):null;
+  if(tipo==='mensual'){
+    var monto=parseFloat(document.getElementById('pl-mmonto').value)||0; if(!monto){document.getElementById('pl-mmonto').focus();return;}
+    var ds=document.getElementById('pl-mdesde').value, hs=document.getElementById('pl-mhasta').value;
+    d={tipo:'mensual',nombre:nombre,notas:notas,monto:monto,moneda:document.getElementById('pl-mmoneda').value,
+       tier:document.getElementById('pl-mtier').value,activo:getSeg('pl-mactivo')!=='no',
+       dfy:ds?+ds.split('-')[0]:0,dfm:ds?+ds.split('-')[1]:0,hfy:hs?+hs.split('-')[0]:0,hfm:hs?+hs.split('-')[1]:0,
+       cumplidos:prev&&prev.cumplidos?prev.cumplidos:[],hitos:[],hy:0};
+  } else {
+    var hitos=hitosEdit.filter(function(h){return (h.nombre&&h.nombre.trim())||h.metaId!=null;})
+      .map(function(h){var o={nombre:(h.nombre||'').trim()||'Hito',monto:Number(h.monto)||0,moneda:h.moneda||'USD',tier:h.tier||'protegido',activacion:h.activacion||'previo'};
+        if(h.fy){o.fy=h.fy;o.fm=h.fm;} if(h.metaId!=null)o.metaId=h.metaId; if(h.logrado)o.logrado=true; return o;});
+    var sh=parseFloat(document.getElementById('pl-share').value); if(isNaN(sh)) sh=100;
+    d={tipo:'hitos',nombre:nombre,hy:parseInt(document.getElementById('pl-hy').value,10)||0,share:Math.max(0,Math.min(100,sh)),notas:notas,hitos:hitos};
+  }
+  var p; if(prev){p=prev;Object.assign(p,d);} else {d.id=Date.now();PLANES.push(d);p=d;}
   savePlanes(); pushPlan(p); document.getElementById('modalPlan').classList.remove('on'); render();
 });
 document.getElementById('plDel').addEventListener('click',function(){ if(planEditId!=null&&confirm('¿Eliminar este plan? Las metas ya activadas no se borran.')){
